@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Great Packet Adventure — How a File Travels the Internet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="js/data.js"></script>
+  <script defer src="js/artwork.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <header class="top-bar" aria-label="Journey progress">
+    <div class="top-bar-inner">
+      <a href="#hero" class="brand">Packet Adventure</a>
+
+      <div class="journey-track-wrap" aria-label="Progress through the story">
+        <div class="journey-endpoints">
+          <span>Your Laptop</span>
+          <span class="journey-stage-label" id="journey-stage-label">Step 1 of 10 · Meet Biscuit</span>
+          <span>Friend’s Laptop</span>
+        </div>
+        <div class="journey-track">
+          <div class="journey-fill" id="journey-fill"></div>
+          <div class="journey-traveler" id="journey-traveler" aria-hidden="true">🐱</div>
+        </div>
+      </div>
+
+      <span class="step-pill" id="step-pill">1 / 10</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="hero" class="section hero-section" data-step="1" data-title="Step 1 of 10 · Meet Biscuit">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">Step 1 of 10 · The Core Idea</div>
+          <h1>You Never Send a File.<br />You Send Tiny Envelopes.</h1>
+          <p class="lead">
+            Your laptop splits every file into small pieces, mails each piece separately, and rebuilds the file on the other side. Here is how <code>fluffy.jpg</code> (a 3 MB photo of Biscuit) crosses the internet.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" id="hero-toggle-btn">Shatter &amp; Send Biscuit</button>
+            <a href="#packet-switching" class="next-link">Step 2: Why split the file? ↓</a>
+          </div>
+        </div>
+
+        <div class="hero-visual-card">
+          <div class="photo-frame">
+            <div class="photo-frame-header">
+              <span>fluffy.jpg · 3,000,000 bytes</span>
+              <span class="status-chip" id="hero-status-chip">Whole Photo</span>
+            </div>
+            <canvas id="hero-cat-canvas" width="460" height="360" aria-label="Biscuit the cat shattering into tiny packet squares"></canvas>
+            <div class="fibre-exit-pipe">
+              <span>To the Internet Cable →</span>
+              <div class="pipe-glow"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="packet-switching" class="section section-alt" data-step="2" data-title="Step 2 of 10 · Why Use Packets?">
+      <div class="container">
+        <div class="section-header">
+          <span class="chapter-tag">Step 2 of 10 · Packet Switching</span>
+          <h2>Why Not Send the Whole File at Once?</h2>
+          <p class="section-intro">
+            Sending a whole file in one piece is like mailing a grand piano in one crate: a single blocked bridge stops it and stalls everyone behind it. Splitting the file into small packets keeps traffic moving.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="segmented" role="group" aria-label="Compare delivery methods">
+              <button type="button" class="seg-btn" id="mode-block-btn" aria-pressed="false">One Giant Block</button>
+              <button type="button" class="seg-btn active" id="mode-packets-btn" aria-pressed="true">Many Small Packets</button>
+            </div>
+            <label class="switch-label" for="roadblock-toggle">
+              <input type="checkbox" id="roadblock-toggle" checked />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>Bridge Roadblock</span>
+            </label>
+          </div>
+
+          <canvas id="traffic-canvas" width="900" height="300" aria-label="Animation comparing one giant block versus many small packets"></canvas>
+
+          <div class="traffic-caption" id="traffic-caption">
+            <strong>Many Small Packets + Roadblock:</strong> Packets skip the blocked bridge and share the detour road.
+          </div>
+
+          <div class="three-pillars">
+            <div class="pillar">
+              <h3>Fairness</h3>
+              <p>Small packets take turns so one large file never blocks the road.</p>
+            </div>
+            <div class="pillar">
+              <h3>Resilience</h3>
+              <p>If one packet is lost, only that single piece is resent.</p>
+            </div>
+            <div class="pillar">
+              <h3>Flexibility</h3>
+              <p>Packets route around traffic jams and broken links.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <a href="#layers" class="next-link">Step 3: How packets get wrapped ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="layers" class="section" data-step="3" data-title="Step 3 of 10 · Nesting Dolls">
+      <div class="container">
+        <div class="section-header">
+          <span class="chapter-tag">Step 3 of 10 · Encapsulation</span>
+          <h2>The Nesting Dolls of Networking</h2>
+          <p class="section-intro">
+            Before leaving your laptop, each slice of Biscuit is wrapped in labels called <button type="button" class="term" data-term="header">headers</button>. Click any layer to see its job. Each layer keeps the same color throughout this guide.
+          </p>
+        </div>
+
+        <div class="layers-layout">
+          <div class="dolls-stage card">
+            <div class="doll-stack" id="doll-stack" role="list" aria-label="Networking layers">
+              <button type="button" class="doll-layer doll-data active" data-layer="application" role="listitem">
+                <span class="doll-badge">1 · Application</span>
+                <span class="doll-title">Biscuit’s Photo</span>
+                <span class="doll-chip">File Data</span>
+              </button>
+              <button type="button" class="doll-layer doll-tcp" data-layer="transport" role="listitem">
+                <span class="doll-badge">2 · Transport (TCP)</span>
+                <span class="doll-title">Piece Number &amp; App Port</span>
+                <span class="doll-chip">+ TCP Header</span>
+              </button>
+              <button type="button" class="doll-layer doll-ip" data-layer="network" role="listitem">
+                <span class="doll-badge">3 · Network (IP)</span>
+                <span class="doll-title">Global Address</span>
+                <span class="doll-chip">+ IP Header</span>
+              </button>
+              <button type="button" class="doll-layer doll-eth" data-layer="link" role="listitem">
+                <span class="doll-badge">4 · Link (Ethernet / Wi-Fi)</span>
+                <span class="doll-title">Next-Hop Address</span>
+                <span class="doll-chip">+ Eth Header &amp; Trailer</span>
+              </button>
+              <button type="button" class="doll-layer doll-phy" data-layer="physical" role="listitem">
+                <span class="doll-badge">5 · Physical</span>
+                <span class="doll-title">Light, Electricity, or Radio</span>
+                <span class="doll-chip">Raw Signals</span>
+              </button>
+            </div>
+          </div>
+
+          <aside class="doll-inspector card" id="doll-inspector" aria-live="polite">
+            <div class="inspector-tag" id="inspector-tag">Layer 1 · Application</div>
+            <h3 id="inspector-title">Application Layer</h3>
+            <p id="inspector-job">Your app creates the photo bytes and passes them down.</p>
+            <div class="analogy-box">
+              <div class="analogy-label">Postal Analogy</div>
+              <p id="inspector-analogy">Writing the letter and placing the photograph inside.</p>
+            </div>
+            <p class="muted small-note">
+              Adding layers on send is <strong>encapsulation</strong>. Removing them on arrival is <strong>decapsulation</strong>.
+            </p>
+          </aside>
+        </div>
+
+        <div class="step-footer">
+          <a href="#the-chop" class="next-link">Step 4: Slicing the file to size ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="the-chop" class="section section-alt" data-step="4" data-title="Step 4 of 10 · Slicing the File">
+      <div class="container">
+        <div class="section-header">
+          <span class="chapter-tag">Step 4 of 10 · MTU &amp; MSS</span>
+          <h2>The Chop: Turning One Photo Into 2,055 Packets</h2>
+          <p class="section-intro">
+            The network sees <code>3,000,000</code> raw bytes. Each Ethernet packet maxes out at <button type="button" class="term" data-term="mtu">1,500 bytes</button>. Subtracting 20 bytes for IP and 20 bytes for TCP leaves <strong>1,460 bytes of photo data</strong> (<button type="button" class="term" data-term="mss">MSS</button>) per packet.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="chop-equation" aria-label="MSS calculation">
+            <span class="eq-pill eq-mtu">1,500 B max packet</span>
+            <span class="eq-op">−</span>
+            <span class="eq-pill pill-ip">20 B IP</span>
+            <span class="eq-op">−</span>
+            <span class="eq-pill pill-tcp">20 B TCP</span>
+            <span class="eq-op">=</span>
+            <span class="eq-pill pill-data"><strong>1,460 B</strong> of Biscuit</span>
+          </div>
+
+          <label class="slider-row" for="filesize-slider">
+            <span>File size:</span>
+            <strong class="mono" id="filesize-display">3.00 MB (3,000,000 bytes)</strong>
+          </label>
+          <input type="range" id="filesize-slider" min="0" max="1000" value="540" aria-label="File size slider" />
+          <div class="slider-ticks" aria-hidden="true">
+            <span>Text (1 KB)</span>
+            <span>Biscuit (3 MB)</span>
+            <span>Song (8 MB)</span>
+            <span>Movie (1 GB)</span>
+          </div>
+
+          <div class="chop-results">
+            <div class="stat-box">
+              <span class="stat-label">Packets Needed</span>
+              <span class="stat-value" id="packet-count-display">2,055</span>
+              <span class="stat-sub">at 1,460 bytes per packet</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Slice Preview</span>
+              <div class="slice-grid" id="slice-grid" aria-label="Sample of sliced packets"></div>
+              <span class="stat-sub" id="slice-grid-note">Showing 60 of 2,055 packets</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <a href="#anatomy" class="next-link">Step 5: Look inside one packet ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="anatomy" class="section" data-step="5" data-title="Step 5 of 10 · Inside a Packet">
+      <div class="container">
+        <div class="section-header">
+          <span class="chapter-tag">Step 5 of 10 · The Packet Sandwich</span>
+          <h2>Anatomy of a Packet: Labels Outside, Data Inside</h2>
+          <p class="section-intro">
+            Select any section of the packet below to inspect its fields.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="sandwich" role="tablist" aria-label="Packet sandwich sections">
+            <button type="button" class="sandwich-part part-eth active" data-part="eth-hdr" role="tab">
+              <strong>Ethernet Header</strong>
+              <span>14 bytes</span>
+            </button>
+            <button type="button" class="sandwich-part part-ip" data-part="ip-hdr" role="tab">
+              <strong>IP Header</strong>
+              <span>20 bytes</span>
+            </button>
+            <button type="button" class="sandwich-part part-tcp" data-part="tcp-hdr" role="tab">
+              <strong>TCP Header</strong>
+              <span>20 bytes</span>
+            </button>
+            <button type="button" class="sandwich-part part-data" data-part="payload" role="tab">
+              <strong>Data (Biscuit)</strong>
+              <span>up to 1,460 B</span>
+            </button>
+            <button type="button" class="sandwich-part part-eth" data-part="eth-trl" role="tab">
+              <strong>FCS Trailer</strong>
+              <span>4 bytes</span>
+            </button>
+          </div>
+
+          <div class="packet-summary-box" id="packet-summary-box" aria-live="polite"></div>
+
+          <div class="key-insight-box">
+            <strong>Key rule:</strong> IP addresses stay fixed for the entire trip. MAC addresses change at every router hop—like a fresh local courier sticker at each depot.
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <a href="#handshake" class="next-link">Step 6: Saying hello before sending ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="handshake" class="section section-alt" data-step="6" data-title="Step 6 of 10 · The Handshake">
+      <div class="container">
+        <div class="section-header">
+          <span class="chapter-tag">Step 6 of 10 · The Greeting</span>
+          <h2>The Handshake: Agreeing Before Sending</h2>
+          <p class="section-intro">
+            Before sending data, <button type="button" class="term" data-term="tcp">TCP</button> exchanges three quick messages so both laptops agree on starting numbers. Live calls use <button type="button" class="term" data-term="udp">UDP</button> instead: no greeting and no resends.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="segmented" role="group" aria-label="Greeting protocol">
+              <button type="button" class="seg-btn active" id="proto-tcp-btn" aria-pressed="true">TCP (Registered Mail)</button>
+              <button type="button" class="seg-btn" id="proto-udp-btn" aria-pressed="false">UDP (Postcards)</button>
+            </div>
+          </div>
+
+          <div class="chat-arena">
+            <div class="chat-peer">
+              <div class="peer-avatar" aria-hidden="true">💻</div>
+              <strong>Your Laptop</strong>
+              <span class="muted">Sender</span>
+            </div>
+
+            <div class="chat-thread" id="chat-thread" aria-live="polite"></div>
+
+            <div class="chat-peer">
+              <div class="peer-avatar" aria-hidden="true">🖥️</div>
+              <strong>Friend’s Server</strong>
+              <span class="muted">Receiver</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <a href="#first-hops" class="next-link">Step 7: Hopping between routers ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="first-hops" class="section" data-step="7" data-title="Step 7 of 10 · Router Hops">
+      <div class="container">
+        <div class="section-header">
+          <span class="chapter-tag">Step 7 of 10 · Leaving Home</span>
+          <h2>Hop by Hop: Routers Read Addresses, Not Files</h2>
+          <p class="section-intro">
+            Each router reads the IP address, swaps the local MAC address for the next stop, and subtracts 1 from <button type="button" class="term" data-term="ttl">TTL</button> so lost packets cannot loop forever.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <button type="button" class="btn-primary" id="hop-next-btn">Move to Next Hop →</button>
+            <span class="muted small-note" id="hop-step-hint">Hop 1 of 6</span>
+          </div>
+
+          <div class="hop-map" id="hop-map" aria-label="Router hop path"></div>
+
+          <div class="hop-readout">
+            <div class="readout-item">
+              <span class="readout-label">Current Stop</span>
+              <strong id="hop-device">Your Laptop</strong>
+            </div>
+            <div class="readout-item">
+              <span class="readout-label">IP Address (Constant)</span>
+              <strong class="mono text-ip">203.0.113.10 → 198.51.100.42</strong>
+            </div>
+            <div class="readout-item">
+              <span class="readout-label">MAC Address (Swaps Per Hop)</span>
+              <strong class="mono text-eth" id="hop-mac">AA:11 → BB:44</strong>
+            </div>
+            <div class="readout-item">
+              <span class="readout-label">TTL Countdown</span>
+              <strong class="ttl-badge" id="hop-ttl">64</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <a href="#fibre-light" class="next-link">Step 8: Crossing undersea fibre ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="fibre-light" class="section dark-lab-section" data-step="8" data-title="Step 8 of 10 · Undersea Fibre">
+      <div class="container">
+        <div class="section-header">
+          <span class="chapter-tag chapter-tag-dark">Step 8 of 10 · Undersea Fibre</span>
+          <h2>Becoming Light: Crossing the Ocean</h2>
+          <p class="section-intro">
+            Over 95% of intercontinental data travels through undersea fibre cables, not satellites. Lasers turn bits into light pulses bouncing inside glass, and <button type="button" class="term term-dark" data-term="wdm">WDM</button> lets multiple colors share one strand.
+          </p>
+        </div>
+
+        <div class="fibre-grid">
+          <div class="lab-card">
+            <div class="toolbar">
+              <h3>Inside the Glass Strand</h3>
+              <div class="segmented segmented-dark" role="group" aria-label="Fibre beam view">
+                <button type="button" class="seg-btn active" id="fibre-single-btn" aria-pressed="true">Single Light Beam</button>
+                <button type="button" class="seg-btn" id="fibre-wdm-btn" aria-pressed="false">Rainbow Lanes (WDM)</button>
+              </div>
+            </div>
+
+            <canvas id="fibre-canvas" width="720" height="240" aria-label="Light pulses bouncing through a glass fibre-optic core"></canvas>
+            <p class="lab-muted small-note fibre-note">
+              <strong>Total internal reflection</strong> traps light inside the 9 µm glass core. At the far end, a photodiode turns flashes back into bits.
+            </p>
+          </div>
+
+          <div class="lab-card">
+            <h3>Speed-of-Light Delay</h3>
+            <p class="lab-muted">
+              Light in glass travels at ~200,000 km/s (~5 microseconds per km).
+            </p>
+
+            <label class="slider-row" for="distance-slider">
+              <span>Cable Length:</span>
+              <strong class="mono" id="distance-display">10,000 km</strong>
+            </label>
+            <input type="range" id="distance-slider" min="500" max="20000" step="500" value="10000" aria-label="Undersea cable length" />
+
+            <div class="delay-stats">
+              <div class="delay-box">
+                <span class="delay-label">One-Way Delay</span>
+                <strong class="delay-num" id="oneway-delay">50.0 ms</strong>
+              </div>
+              <div class="delay-box">
+                <span class="delay-label">Round-Trip Ping</span>
+                <strong class="delay-num" id="rtt-delay">100.0 ms</strong>
+              </div>
+              <div class="delay-box">
+                <span class="delay-label">Seafloor Boosters</span>
+                <strong class="delay-num" id="amp-count">~133 repeaters</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <a href="#the-rebuild" class="next-link next-link-dark">Step 9: Scrambled arrival &amp; rebuild ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="the-rebuild" class="section" data-step="9" data-title="Step 9 of 10 · Rebuilding Biscuit">
+      <div class="container">
+        <div class="section-header">
+          <span class="chapter-tag">Step 9 of 10 · Reassembly</span>
+          <h2>Different Roads &amp; The Jigsaw Rebuild</h2>
+          <p class="section-intro">
+            Packets take different paths and arrive out of order. Some drop or arrive twice. TCP uses sequence numbers and <abbr title="Acknowledgments">ACKs</abbr> to reorder pieces, request missing ones, and discard duplicates.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <button type="button" class="btn-primary" id="start-race-btn">Send 12 Pieces of Biscuit</button>
+            <div class="race-legend">
+              <span class="dot-tag"><i class="dot dot-ok"></i> Delivered</span>
+              <span class="dot-tag"><i class="dot dot-lost"></i> Dropped (Resent)</span>
+              <span class="dot-tag"><i class="dot dot-dup"></i> Duplicate (Discarded)</span>
+            </div>
+          </div>
+
+          <div class="rebuild-grid">
+            <div class="race-stage">
+              <div class="stage-label">Two Paths Across the Internet</div>
+              <canvas id="race-canvas" width="520" height="290" aria-label="Packets racing across two paths"></canvas>
+              <div class="tcp-log" id="tcp-log" aria-live="polite">
+                Waiting to send 12 packets.
+              </div>
+            </div>
+
+            <div class="jigsaw-stage">
+              <div class="stage-label">Receiver’s Jigsaw Buffer</div>
+              <div class="jigsaw-wrap">
+                <canvas id="jigsaw-canvas" width="320" height="250" aria-label="Biscuit cat jigsaw reassembly"></canvas>
+                <canvas id="confetti-canvas" width="320" height="250" aria-hidden="true"></canvas>
+              </div>
+              <div class="jigsaw-status">
+                <span>Pieces placed: <strong class="mono" id="pieces-count">0 / 12</strong></span>
+                <span id="fin-badge" class="fin-badge hidden">FIN — Transfer complete</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <a href="#quiz-corner" class="next-link">Step 10: Quick recap &amp; quiz ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz-corner" class="section section-alt" data-step="10" data-title="Step 10 of 10 · Recap & Quiz">
+      <div class="container">
+        <div class="section-header">
+          <span class="chapter-tag">Step 10 of 10 · Summary</span>
+          <h2>The Journey in 60 Seconds &amp; Quick Quiz</h2>
+        </div>
+
+        <div class="corner-grid">
+          <div class="card quiz-card">
+            <div class="quiz-head">
+              <h3>Quick Quiz</h3>
+              <span class="score-pill" id="quiz-score">Score: 0 / 5</span>
+            </div>
+            <div id="quiz-container"></div>
+          </div>
+
+          <div class="card">
+            <h3>The Whole Trip in 6 Steps</h3>
+            <ol class="recap-simple">
+              <li><strong>Say hello:</strong> TCP runs a three-step handshake.</li>
+              <li><strong>Slice the file:</strong> Data splits into ~1,460-byte chunks.</li>
+              <li><strong>Add headers:</strong> TCP (order), IP (global address), Ethernet (next hop).</li>
+              <li><strong>Travel:</strong> Routers forward hop by hop; fibre cables carry pulses of light.</li>
+              <li><strong>Unwrap and repair:</strong> The receiver strips headers, tosses duplicates, and requests lost pieces.</li>
+              <li><strong>Rebuild:</strong> All 3,000,000 bytes assemble back into Biscuit’s photo.</li>
+            </ol>
+
+            <h3 class="try-heading">Try It Yourself</h3>
+            <p class="small-note muted try-note">
+              Run these commands in a terminal to measure delay and watch router hops:
+            </p>
+            <div class="cmd-simple">
+              <code>ping example.com</code>
+              <span>·</span>
+              <code>tracert example.com</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>The Great Packet Adventure</strong> — How a file travels the internet.</p>
+      <p class="muted small-note">
+        1,500-byte MTU, 20-byte IPv4/TCP headers, and 1,460-byte MSS assume IPv4 over Ethernet without extra options.
+      </p>
+    </div>
+    <div class="footer-credit">Made with &hearts; by Foglomon</div>
+  </footer>
+
+  <div class="tooltip-popover hidden" id="tooltip-popover" role="tooltip">
+    <strong id="tooltip-title"></strong>
+    <p id="tooltip-body"></p>
+  </div>
+</body>
+</html>
